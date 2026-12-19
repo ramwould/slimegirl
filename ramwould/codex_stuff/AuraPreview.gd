@@ -26,7 +26,7 @@ var prev_selection = -1
 onready var codex_library = get_node_or_null("/root/CharCodexLibrary")
 onready var char_node = get_node_or_null("../../../../../../..")
 
-onready var P1_StyleButton = get_node_or_null("/root/Main/UILayer/CharacterSelect/HBoxContainer/P1Display/CenterContainer/LoadStyleButton")
+#onready var P1_StyleButton = get_node_or_null("/root/Main/UILayer/CharacterSelect/HBoxContainer/P1Display/CenterContainer/LoadStyleButton")
 var styles = []
 var style_paths = []
 
@@ -254,9 +254,12 @@ func refresh_aura_list(codex_library, char_path):
 			$"%LoadName".selected = prev_selection
 			
 func load_base_custom_styles():
-	P1_StyleButton.update_styles()
-	styles = P1_StyleButton.loaded_styles.duplicate(true)
-	style_paths = P1_StyleButton.loaded_style_paths.duplicate(true)
+	var all = Custom.load_all_styles()
+	var all_styles = all[0]
+	var all_paths = all[1]
+
+	styles = all[0]
+	style_paths = all[1]
 
 
 

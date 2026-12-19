@@ -43,7 +43,7 @@ func disable():
 	if not safely_disable and not get_fighter().is_in_hurt_state(false):
 		var box = get_hurtbox_center_float()
 		var box_relative = hurtbox_pos_relative()
-		_spawn_particle_effect(on_fire_explosion_fx, box, Vector2())
+		spawn_particle_effect(on_fire_explosion_fx, box, Vector2())
 		var explosion :BaseProjectile= spawn_object(on_fire_explosion, box_relative.x, box_relative.y, true, null, true)
 		explosion.allow_host_hit_cancelling = allow_host_hit_cancelling
 		explosion.immunity_susceptible = not allow_host_hit_cancelling
@@ -139,6 +139,10 @@ func tick():
 func afterimage_fx():
 	var speed_image_effect = preload("res://slimegirl/ramwould/FX/afterimages/Radioactive01.tscn")
 	var texture = sprite.frames.get_frame(sprite.animation, sprite.frame)
+	if ReplayManager.resimulating:
+		return
+	if !initialized:
+		yield(self, "initialized")
 	var effect = _spawn_particle_effect(speed_image_effect, get_pos_visual() + sprite.offset)
 	effect.set_texture(texture)
 	effect.lifetime = Utils.frames(6)

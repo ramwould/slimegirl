@@ -44,11 +44,11 @@ func _tick():
 		host.update_slime_trail_pos()
 		center_x = host.first_trail_center_x if to_first else host.last_trail_center_x
 
-		host._spawn_particle_effect(
+		host.spawn_particle_effect(
 			preload("res://slimegirl/ramwould/FX/MeltFX.tscn"), 
 			host.get_hurtbox_center_float(), 
 			Vector2(), 
-			host.color_else_slime()
+			host.color_else_slime().to_html()
 			)
 		var lassail:BaseProjectile = host.lassail_projectile()
 		if to_lassail:

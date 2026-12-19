@@ -25,7 +25,7 @@ func try_explode():
 	var box = get_hurtbox_center_float()
 	var box_relative = hurtbox_pos_relative()
 
-	_spawn_particle_effect(on_fire_explosion_fx, box, Vector2())
+	spawn_particle_effect(on_fire_explosion_fx, box, Vector2())
 	
 	var spawn = on_fire_explosion
 	if storing_projectile: spawn = off_fire_explosion

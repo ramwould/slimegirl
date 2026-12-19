@@ -25,6 +25,10 @@ func create_speed_after_image(color:Color = Color.white, lifetime = 0.2, offset 
 func _create_speed_after_image(color:Color = Color.white, lifetime = 0.2, offset = Vector2.ZERO):
 	var speed_image_effect = preload("res://fx/SpeedImageEffect.tscn")
 	var texture = sprite.frames.get_frame(sprite.animation, sprite.frame)
+	if ReplayManager.resimulating:
+		return
+	if !initialized:
+		yield(self, "initialized")
 	var effect = _spawn_particle_effect(speed_image_effect, get_pos_visual() + sprite.offset + offset)
 	effect.set_texture(texture)
 	effect.lifetime = lifetime

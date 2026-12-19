@@ -60,6 +60,7 @@ animation = "Default"
 [node name="BeamFX" parent="Flip/Particles" index="0" instance=ExtResource( 2 )]
 unique_name_in_owner = true
 material = SubResource( 3 )
+free = false
 start_enabled = false
 
 [node name="boom" type="AudioStreamPlayer2D" parent="Sounds" index="0"]

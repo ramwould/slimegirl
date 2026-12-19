@@ -8,11 +8,11 @@ func _enter():
 		host.airmelt.show()
 		host.sprite.hide()
 		
-	host._spawn_particle_effect(
+	host.spawn_particle_effect(
 		preload("res://slimegirl/ramwould/FX/MeltFX.tscn"), 
 		host.get_hurtbox_center_float(), 
 		Vector2(), 
-		host.color_else_slime()
+		host.color_else_slime().to_html()
 		)
 	
 	if _previous_state() and _previous_state().get("no_invulnerability") is bool:

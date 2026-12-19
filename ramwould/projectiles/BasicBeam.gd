@@ -167,7 +167,7 @@ func update_beam_fx(initial=false):
 		beam_fx.SMASH.visible = stop_at_ground
 		beam_fx.SMASH.emission_rect_extents.x = beam_size
 		
-		beam_fx.rotation = Vector2(beam_direction.x*get_facing_int(), beam_direction.y).angle()
+		beam_fx.rotation = Vector2(beam_direction.x, beam_direction.y).angle()
 		
 		match create_trail:
 			0: beam_fx.tint.modulate = get_fighter().color_else_slime("style_2")	# no trail

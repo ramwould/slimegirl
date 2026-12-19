@@ -146,7 +146,7 @@ func setup_buttons():
 	friction_button.visible = fighter.object_on_trail(fighter)
 	friction_button.set_pressed_no_signal( fighter.increased_friction )
 	
-	$"%AuraMultiplier".visible = fighter.infinite_resources
+#	$"%AuraMultiplier".visible = fighter.infinite_resources
 	$"%AuraMultiplier".get_child(1).value = fighter.aura_multiplier_while_inf
 	
 func update_selected_move(move_state):

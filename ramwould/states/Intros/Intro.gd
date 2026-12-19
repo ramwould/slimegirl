@@ -7,6 +7,8 @@ func _enter():
 	game_time = Global.current_game.time
 	
 func _frame_0():
+#	host.sprite.get_material().shader = preload("res://slimegirl/ramwould/shaders/outline_all.gdshader")
+	
 	for v in host.opponent.state_variables:
 		state_variables[v] = host.opponent.get(v)
 		
@@ -75,15 +77,15 @@ func _frame_95():
 	host.screen_bump(Vector2.UP, 15.0, Utils.frames(15))
 	
 	var pos = Vector2(26*host.get_facing_int(), -17)+host.get_pos_visual()
-	host._spawn_particle_effect(preload("res://slimegirl/ramwould/FX/BarrelExplosionFX.tscn"), pos, Vector2(), host.color_else_slime())
+	host.spawn_particle_effect(preload("res://slimegirl/ramwould/FX/BarrelExplosionFX.tscn"), pos, Vector2(), host.color_else_slime().to_html())
 	
 	var pos2 = Vector2(26*host.get_facing_int(), -17)
 	spawn_particle_relative(preload("res://fx/JumpParticle.tscn"), pos2, Vector2.UP)
 
 func _frame_111():
-#	host.play_sound("Landing")
+	host.play_sound("Landing")
 	spawn_particle_relative(preload("res://fx/LandingParticle.tscn"))
-
+	
 func _frame_112():
 	host.play_sound("CountdownSoundGo")
 	spawn_countdown(0)

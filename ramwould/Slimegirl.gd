@@ -488,7 +488,7 @@ func poison_tick():
 		var opponent_pos_global = opponent.get_center_position_float()
 		var color = color_else_slime()
 		color.a = MOD_BUBBLES_OPACITY_MULT
-		_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/SlimePoisonFX.tscn"), opponent_pos_global, Vector2(), color)
+		spawn_particle_effect(preload("res://slimegirl/ramwould/FX/SlimePoisonFX.tscn"), opponent_pos_global, Vector2(), color.to_html())
 	
 	var damage:int = fixed.round( calculate_poison_damage() )
 	var minimum:int = fixed.round( calculate_poison_damage() ) / 3
@@ -523,7 +523,7 @@ func old_poison_tick():
 		var opponent_pos_global = opponent.get_center_position_float()
 		var color = color_else_slime()
 		color.a = MOD_BUBBLES_OPACITY_MULT
-		_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/SlimePoisonFX.tscn"), opponent_pos_global, Vector2(), color)
+		spawn_particle_effect(preload("res://slimegirl/ramwould/FX/SlimePoisonFX.tscn"), opponent_pos_global, Vector2(), color.to_html())
 
 	var damage:int = fixed.round( calculate_poison_damage() )
 	var minimum:int = fixed.round( calculate_poison_damage() ) / 3
@@ -609,7 +609,7 @@ func boost_poison(ticks:int = -1, effect = true):
 	
 	if effect:
 		var pos = radius_center()
-		_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/AssimilateFX.tscn"), pos, Vector2(), color_else_slime("style_1"))
+		spawn_particle_effect(preload("res://slimegirl/ramwould/FX/AssimilateFX.tscn"), pos, Vector2(), color_else_slime("style_1").to_html())
 		
 		play_sound("PoisonBoost")
 		play_sound("HitBass")
@@ -981,7 +981,7 @@ func on_state_started(state):
 	on_fire_this_state = false
 	opponent_on_slimetrail_this_state = object_on_trail(opponent)
 	
-	var ignore_these = ["Snagtrik_Throw"]
+	var ignore_these = ["Snagtrik_Throw", "Pounce_ThrowSlow", "Pounce_ThrowFast"]
 	if state is ThrowState and not ignore_these.has(state.name):
 		disable_goop_visual = true
 		
@@ -1096,11 +1096,11 @@ func tick():
 		
 	current_radiation_radius = fixed.mul( DEFAULT_RADIATION_RADIUS, poison_potency )
 	current_radiation_radius = fixed.mul( current_radiation_radius, extra_radius_size_mult )
-	if infinite_resources:
-		current_radiation_radius = fixed.mul( 
-			current_radiation_radius, 
-			fixed_map("0", "100", "0.0", "5.0", str(aura_multiplier_while_inf))
-			)
+#	if infinite_resources:
+#		current_radiation_radius = fixed.mul( 
+#			current_radiation_radius, 
+#			fixed_map("0", "100", "0.0", "5.0", str(aura_multiplier_while_inf))
+#			)
 		
 	match stance:
 		"Intro": current_radiation_radius = "0"
@@ -1413,7 +1413,7 @@ func _chernobyl_tick():
 	
 func meltdown_pulse(deal_damage = true):
 	var pos = radius_center()
-	_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/MeltdownFX.tscn"), pos, Vector2(), color_else_slime("style_2"))
+	spawn_particle_effect(preload("res://slimegirl/ramwould/FX/MeltdownFX.tscn"), pos, Vector2(), color_else_slime("style_2").to_html())
 
 	emit_signal("poison_booster")
 	if MOD_MELTDOWN_EFFECT:
@@ -1619,7 +1619,7 @@ func block_pulse():
 	if in_blockstring:
 		var fx = preload("res://slimegirl/ramwould/FX/BlockStrPoisonFX.tscn")
 		var pos = radius_center()
-		_spawn_particle_effect(fx, pos, Vector2(), color_else_slime("style_1"))
+		spawn_particle_effect(fx, pos, Vector2(), color_else_slime("style_1").to_html())
 			
 	emit_signal("poison_booster")
 	_pulse_on_blank("Pulse on Damage Dealt")
@@ -1722,7 +1722,7 @@ func spawn_basic_beam(x:int, y:int, hitbox:SweptHitbox, from=self)->BaseProjecti
 
 func spawn_shockwave(global_pos:Vector2, parry_window=true):
 	play_sound("BeamShockwave")
-	_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/ShockwaveTrailFX.tscn"), global_pos, Vector2(), color_else_slime("outline"))
+	spawn_particle_effect(preload("res://slimegirl/ramwould/FX/ShockwaveTrailFX.tscn"), global_pos, Vector2(), color_else_slime("outline").to_html())
 	for p_dir in [1, -1]:
 		var wave:BaseProjectile = spawn_object(load("res://slimegirl/ramwould/projectiles/BeamShockwave.tscn"), global_pos.x, 0, false, null, false)
 		wave.set_facing(p_dir)
@@ -1732,7 +1732,7 @@ func spawn_shockwave(global_pos:Vector2, parry_window=true):
 
 func spawn_shockwave_one(global_pos:Vector2, p_facing:int, parry_window=true):
 	play_sound("BeamShockwave")
-	_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/ShockwaveTrailFX.tscn"), global_pos, Vector2(), color_else_slime("outline"))
+	spawn_particle_effect(preload("res://slimegirl/ramwould/FX/ShockwaveTrailFX.tscn"), global_pos, Vector2(), color_else_slime("outline").to_html())
 	var wave:BaseProjectile = spawn_object(load("res://slimegirl/ramwould/projectiles/BeamShockwave.tscn"), global_pos.x, 0, false, null, false)
 	wave.set_facing(p_facing)
 	wave.has_projectile_parry_window = parry_window
@@ -1985,7 +1985,7 @@ func try_create_clone():
 		
 		var clone:BaseProjectile = spawn_object(preload("res://slimegirl/ramwould/projectiles/Slimeclone.tscn"), clone_spawn_vector.x, clone_spawn_vector.y, false, null, false)
 		setup_clone(clone)
-		_spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"),clone.get_hurtbox_center_float(),Vector2(),color_else_slime("outline"))
+		spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"),clone.get_hurtbox_center_float(),Vector2(),color_else_slime("outline").to_html())
 
 		if slimeclone_data.size() > MAX_COPYBUNY_CLONES:
 			var remove_clone = get_slimeclone(0, slimeclone_data)
@@ -2070,8 +2070,8 @@ func try_teleport_clone():
 		noxipaste_queue_active = false
 		play_sound("Noxipaste")
 		add_penalty(10)
-		_spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"), clone.get_hurtbox_center_float(),Vector2(),color_else_slime("outline"))
-		_spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"),get_hurtbox_center_float(),Vector2(),color_else_slime())
+		spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"), clone.get_hurtbox_center_float(),Vector2(),color_else_slime("outline").to_html())
+		spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"),get_hurtbox_center_float(),Vector2(),color_else_slime().to_html())
 		
 		clone.update_data()
 		var clone_pos = clone.get_pos()
@@ -2153,7 +2153,7 @@ func try_explode_clone(indexes=[], hit_cancel=true, lag=0):
 	play_sound("Noxipaste")
 	
 	for obj in clone_array:		
-		_spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"), obj.get_hurtbox_center_float(),Vector2(),color_else_slime("outline"))
+		spawn_particle_effect(load("res://slimegirl/ramwould/FX/MeltFX.tscn"), obj.get_hurtbox_center_float(),Vector2(),color_else_slime("outline").to_html())
 		obj.safely_disable = false
 		obj.allow_host_hit_cancelling = hit_cancel
 		obj.primed = lag+1
@@ -2187,6 +2187,10 @@ func create_speed_after_image(color:Color = Color.white, lifetime = 0.2, offset 
 func _create_clone_line(color:Color = Color.white, lifetime = 0.2, offset = Vector2.ZERO):
 	var speed_image_effect = load("res://fx/SpeedImageEffect.tscn")
 	var texture = sprite.frames.get_frame(sprite.animation, sprite.frame)
+	if ReplayManager.resimulating:
+		return
+	if !initialized:
+		yield(self, "initialized")
 	var effect = _spawn_particle_effect(speed_image_effect, get_pos_visual() + sprite.offset + offset)
 	effect.set_texture(texture)
 	effect.lifetime = lifetime
@@ -2289,14 +2293,24 @@ func _style_slime(var type:String, var color1:Color, var color2:Color)->Color:
 		_: pass
 	return color_lerp
 	
-func _spawn_particle_effect(particle_effect:PackedScene, pos:Vector2, dir = Vector2.RIGHT, color = Color.white):
-	
+func _spawn_particle_effect(particle_effect: PackedScene, pos: Vector2, dir= Vector2.RIGHT, color= Color.white):
 	var obj = particle_effect.instance()
+	# Forward the spawning entity's custom hitspark config (if any) onto the
+	# instance before it enters the tree. CustomHitEffect.gd reads this in
+	# its _ready to configure sprite frames + particle settings without
+	# round-tripping through PackedScene.pack.
+	# Only actual custom hitsparks (CustomHitEffect, which declares the
+	# `custom_config` property) should receive the player's hitspark config and
+	# its flip_when_facing_left orientation override. Every other particle a
+	# character spawns — geyser jets, telekinesis debris, etc. — must be left
+	# alone, or the hitspark's flip leaks onto them and mirrors/inverts them
+	# when facing left.
 	var cfg = self.get("custom_hitspark_config")
 	var is_custom_hitspark = cfg != null and "custom_config" in obj
 	if is_custom_hitspark:
 		obj.set("custom_config", cfg)
 	add_child(obj)
+#	###########################################
 	if obj.name == "Multicolor":
 		for child in obj.get_children():
 			if child is Particles2D:
@@ -2310,14 +2324,24 @@ func _spawn_particle_effect(particle_effect:PackedScene, pos:Vector2, dir = Vect
 					child.modulate = color
 	elif obj.name == "Color":
 		obj.modulate = color
+#	###########################################
 	obj.tick()
-	var facing = - 1 if dir.x < 0 else 1
+	var facing = -1 if dir.x < 0 else 1
 	obj.position = pos
-	if facing < 0:
-		obj.rotation = (dir * Vector2( - 1, - 1)).angle()
-	else :
+	# Hitsparks default to a 180° rotation when facing left so symmetric
+	# sprites read correctly mirrored. Custom hitsparks can opt into a pure
+	# horizontal flip instead (no rotation) — useful for asymmetric art where
+	# the rotation feels wrong. Flag rides on the custom_hitspark_config dict.
+	var flip_only = is_custom_hitspark and facing < 0 and cfg is Dictionary and cfg.get("flip_when_facing_left", false)
+	if facing < 0 and not flip_only:
+		obj.rotation = (dir * Vector2(-1, -1)).angle()
+	else:
 		obj.rotation = dir.angle()
 	obj.scale.x = facing
+	# Propagate `facing` to any CustomTrailParticle children — same hook the
+	# aura path uses (BaseChar._apply_aura_state) to flip gravity_x and the
+	# emission angle when the character faces left. Without this, hitspark
+	# particles always emit as if facing right regardless of the hit dir.
 	for child in obj.get_children():
 		if child is CustomTrailParticle:
 			child.facing = facing
@@ -2339,7 +2363,7 @@ func spawn_particle_effect(particle_effect: PackedScene, pos: Vector2, dir = Vec
 		_:
 			if color_type.is_valid_html_color():
 				get_color = Color(color_type)
-		"slime", "style_1", "style_2", "outline":
+		"slime", "style_1", "style_2", "outline","assimilation","meltdown":
 			get_color = color_else_slime(color_type)
 			
 	call_deferred("_spawn_particle_effect", particle_effect, pos, dir, color)
@@ -2357,7 +2381,7 @@ func spawn_particle_effect_relative(particle_effect: PackedScene, pos: Vector2 =
 		_:
 			if color_type.is_valid_html_color():
 				get_color = Color(color_type)
-		"slime", "style_1", "style_2", "outline":
+		"slime", "style_1", "style_2", "outline","assimilation","meltdown":
 			get_color = color_else_slime(color_type)
 
 	call_deferred("_spawn_particle_effect", particle_effect, pos + p, dir, get_color)
@@ -2377,6 +2401,10 @@ func use_beam_charge():
 func beam_charge_queued_effect():
 	var speed_image_effect = load("res://slimegirl/ramwould/FX/afterimages/Expanding01.tscn")
 	var texture = sprite.frames.get_frame(sprite.animation, sprite.frame)
+	if ReplayManager.resimulating:
+		return
+	if !initialized:
+		yield(self, "initialized")
 	var effect = _spawn_particle_effect(speed_image_effect, get_pos_visual() + sprite.offset)
 	effect.set_texture(texture)
 	effect.lifetime = Utils.frames(12)
