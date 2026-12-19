@@ -95,19 +95,21 @@ While attached, Slimegirl gains the option to yank herself towards the gooped ar
 			var has_poison_enabled = false
 			for node in state.get_children():
 				if node is Hitbox:
-					var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
-					if node is slimebox:
+#					var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
+#					if node is slimebox:
+					if node.get("IS_SLIMEBOX"):
 						if node.add_poison:
 							has_poison_enabled = true
-					if ("poison" in node.misc_data):
+					elif ("poison" in node.misc_data):
 						has_poison_enabled = true
+						
 					if node.hitbox_type == Hitbox.HitboxType.Detect:
 						codex.moveset[state.name].hitbox_data.erase(node.name)
 				if node is HostCommand:
 					if node.command == "try_create_clone":
 						codex.moveset[state.name].set_gimmick_tick(node.tick, "Copybuny Frame")
 						
-			if state.get("poison_percent") is float and has_poison_enabled:
+			if (state.get("poison_percent") is float) and has_poison_enabled:
 				var poison :String= str( state.get("poison_percent") )
 				poison.pad_decimals(2)
 				codex.moveset[state.name].custom_stats["PSN on hit"] = poison+"x"

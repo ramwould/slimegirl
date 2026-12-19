@@ -5,6 +5,7 @@ class_name SlimeHitbox, "res://slimegirl/ramwould/hitboxes/icon_slime.png"
 
 export var fake_damage_mod:int = 3
 export var add_poison = false
+const IS_SLIMEBOX = true
 
 func init():
 	.init()

@@ -3,6 +3,7 @@ extends "res://slimegirl/ramwould/projectiles/PoisonProjectile.gd"
 var detached = false
 var venocache_used = false
 var last_vel_y
+onready var trail = $"%Trail"
 
 func disable():
 	.disable()
@@ -10,7 +11,8 @@ func disable():
 	
 func _draw():
 	sprite.set_material( get_fighter().sprite.get_material() )
-	$"%Trail".modulate = get_fighter().color_else_slime("outline")
+	if is_instance_valid(trail):
+		trail.modulate = get_fighter().color_else_slime("outline")
 	
 func hit_by(hitbox):
 	if hitbox:

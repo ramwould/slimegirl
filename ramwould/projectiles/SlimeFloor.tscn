@@ -36,12 +36,25 @@ _data = [ Vector2( 0, 0 ), 0.0, 10.9692, 0, 0, Vector2( 0.173913, 1 ), 0.0, 0.0,
 [node name="SlimeFloor" instance=ExtResource( 1 )]
 script = ExtResource( 2 )
 __meta__ = {
-"_editor_description_": ""
+"_editor_description_": "",
+"limb_data": {
+"Head": {
+},
+"LeftFoot": {
+},
+"LeftHand": {
+},
+"RightFoot": {
+},
+"RightHand": {
+}
+}
 }
 extra_state_variables = "slime_length
 slime_lifetime_extra"
 deletes_other_projectiles = false
 movable = false
+hookable = true
 
 [node name="Sprite" parent="Flip" index="0"]
 frames = SubResource( 1 )

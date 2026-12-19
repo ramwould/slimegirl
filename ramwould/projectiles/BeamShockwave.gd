@@ -1,8 +1,10 @@
 extends "res://slimegirl/ramwould/projectiles/PoisonProjectile.gd"
 
+onready var trail = $"%Trail"
 func _draw():
 	sprite.set_material( get_fighter().sprite.get_material() )
-	$"%Trail".modulate = get_fighter().color_else_slime()
+	if is_instance_valid(trail):
+		trail.modulate = get_fighter().color_else_slime()
 
 func tick():
 	.tick()

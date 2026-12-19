@@ -32,7 +32,7 @@ func _enter_shared():
 	host.pause_poison_ticks = pause_poison_this_state
 	
 	for hitbox in get_children():
-		if hitbox is SweptHitbox:
+		if hitbox.get("IS_SWEPT"):
 			if not hitbox.get("IS_BEAM"):
 				continue
 			beam_hitbox_nodes.append(hitbox)

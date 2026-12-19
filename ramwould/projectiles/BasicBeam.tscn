@@ -42,6 +42,7 @@ has_projectile_parry_window = false
 deletes_other_projectiles = false
 movable = false
 apply_hitlag_when_hit_by_melee = false
+hookable = false
 allow_host_hit_cancelling = true
 allow_projectile_to_damage_slimegirl = false
 slime_color_to_use = "ffffff"
@@ -93,6 +94,7 @@ fizzle_on_ground = false
 fizzle_on_walls = false
 
 [node name="SweptHitbox" type="Node2D" parent="StateMachine/Default" index="0"]
+unique_name_in_owner = true
 z_index = 1000
 script = ExtResource( 4 )
 __meta__ = {

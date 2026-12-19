@@ -14,7 +14,7 @@ var can_shockwave = false
 var create_trail = 0
 var melee = true
 
-onready var swept:SweptHitbox = $StateMachine/Default/SweptHitbox
+onready var swept:SweptHitbox = $"%SweptHitbox"
 onready var beam_fx = $"%BeamFX"
 const POISON_STRING = "poison"
 const BEAM_SIZE_MOD = 1.75

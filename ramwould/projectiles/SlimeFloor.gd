@@ -12,9 +12,9 @@ func init(pos = null):
 	
 	
 func disable():
-	.disable()
-	bubbles.stop_emitting()
 	get_fighter().trail_array.erase(name)
+	bubbles.stop_emitting()
+	.disable()
 		
 func burn_trail():
 	if not disabled:
@@ -29,9 +29,10 @@ func tick():
 		state_tick()
 
 func _process(delta):
-	bubbles.modulate = get_fighter().color_else_slime("outline")
-	bubbles.modulate.a = 1.0 * get_fighter().MOD_BUBBLES_OPACITY_MULT
-	bubbles.get_child(1).emission_rect_extents.x = slime_length
+	if is_instance_valid(bubbles):
+		bubbles.modulate = get_fighter().color_else_slime("outline")
+		bubbles.modulate.a = 1.0 * get_fighter().MOD_BUBBLES_OPACITY_MULT
+		bubbles.get_child(1).emission_rect_extents.x = slime_length
 	
 func hit_by(hitbox):
 	pass

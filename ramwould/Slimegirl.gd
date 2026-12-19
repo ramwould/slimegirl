@@ -4,9 +4,6 @@ signal poison_booster()
 signal meltdown_alarm()
 signal chernobyl_fire()
 
-#const SLIMEBOX := preload("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
-#const BEAMBOX := preload("res://slimegirl/ramwould/hitboxes/BeamHitbox.gd")
-
 class_name _SLIMEGIRL
 
 onready var needle :Line2D= $"%Needle"
@@ -476,10 +473,44 @@ func apply_poison(ticks:int):
 
 func is_poisoned()->bool:
 	return poison_time > 0
-	
+
 func poison_tick():
+#	new version of it which "solves" previous problem
+	if opponent.invulnerable:
+		return
+	if pause_poison_ticks:
+		return
+	if stance == "Intro":
+		return
+	
+	poison_time -= 1
+	if poison_time % 4 == 0:
+		var opponent_pos_global = opponent.get_center_position_float()
+		var color = color_else_slime()
+		color.a = MOD_BUBBLES_OPACITY_MULT
+		_spawn_particle_effect(preload("res://slimegirl/ramwould/FX/SlimePoisonFX.tscn"), opponent_pos_global, Vector2(), color)
+	
+	var damage:int = fixed.round( calculate_poison_damage() )
+	var minimum:int = fixed.round( calculate_poison_damage() ) / 3
+	var stale:int = Utils.int_max(0, combo_count-4)
+	while true:
+		if (opponent.hp - Utils.int_max(damage, minimum)) > 2: break
+			
+		else:
+			damage -= 1
+			minimum = Utils.int_min(damage, minimum)
+		
+			if damage < 1:
+				return
+
+#	very jank way of fixing this... it looks like it works fine enough so maybe i can leave it as is??
+	opponent.take_damage(damage, minimum, POISON_METER_GAIN, stale, POISON_METER_GAIN_OPPONENT, false, false)
+	opponent.add_penalty(25)
+	
+func old_poison_tick():
 
 #	the original had add_penalty(- 25) called everytime take_damage() was called which isn't what i needed it to do, so i replicated it for poison ticks
+#	the unfortunate side-effect is now if any modded character uses take_damage(), Slimegirl will bypass it
 	if opponent.invulnerable:
 		return
 	if pause_poison_ticks:
@@ -670,7 +701,7 @@ func apply_style(style):
 			
 			ACH_MOD_PARTICLE_OVERRIDES = style.get("particle_overrides", "Default")
 			ACH_MOD_PARTICLE_TINT = style.get("particle_tint", "None")
-			
+
 func _process(delta):
 #	._process(delta)
 	
@@ -1219,12 +1250,12 @@ func create_slime_trail(obj_or_position, detect_other_trails=true):
 			var pos = obj_or_position.get_hurtbox_center()
 			var trail = spawn_object(load("res://slimegirl/ramwould/projectiles/SlimeFloor.tscn"), pos.x, 0, false, null, false)
 			trail.slime_length = get_slimetrail_dist()
-			trail_array.append(trail.name)
+			trail_array.append(trail.obj_name)
 			
 	if (obj_or_position is Dictionary) or (obj_or_position is Vector2):
 		var trail = spawn_object(load("res://slimegirl/ramwould/projectiles/SlimeFloor.tscn"), int(obj_or_position.x), 0, false, null, false)
 		trail.slime_length = get_slimetrail_dist()
-		trail_array.append(trail.name)
+		trail_array.append(trail.obj_name)
 	
 func get_slimetrail_dist():
 	if temporary_size_ticks > 0:
@@ -1467,19 +1498,21 @@ func _on_hit_something(obj, hitbox):
 		
 		var is_noxipaste_hit = noxipaste_this_turn and current_slimeclone_state_name == current_state().state_name and not hitbox.is_projectile()
 		var can_apply_poison = ((stance == "Sloppy") and hitbox.is_projectile() or stance != "Sloppy")
-		var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
-		if (hitbox is slimebox):
+#		var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
+		if hitbox.get("IS_SLIMEBOX"):
 			var applied_poison = calculate_poison_ticks(state, hitbox, is_noxipaste_hit)
 			if hitbox.add_poison:
 				if can_apply_poison:
-					print("poison boosted: " if (on_slimetrail_this_state and state.get("increased_poison_on_trail")) else "poison: ", applied_poison)
+					if debugging:
+						print("poison boosted: " if (on_slimetrail_this_state and state.get("increased_poison_on_trail")) else "poison: ", applied_poison)
 					apply_poison(applied_poison)
 					apply_damage_ticks(hitbox.damage)
 					
 		elif ("poison" in hitbox.misc_data):
 			var applied_poison = calculate_poison_ticks(state, hitbox, is_noxipaste_hit)
 			if can_apply_poison:
-				print("poison boosted: " if (on_slimetrail_this_state and state.get("increased_poison_on_trail")) else "poison: ", applied_poison)
+				if debugging:
+					print("poison boosted: " if (on_slimetrail_this_state and state.get("increased_poison_on_trail")) else "poison: ", applied_poison)
 				apply_poison(applied_poison)
 				apply_damage_ticks(hitbox.damage)
 				
@@ -1503,8 +1536,8 @@ func on_got_blocked_by(who):
 			for hitbox_name in who.parried_hitboxes:
 				var hitbox = who.hitbox_from_name(hitbox_name)
 				if hitbox:
-					var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
-					if (hitbox is slimebox):
+#					var slimebox = load("res://slimegirl/ramwould/hitboxes/SlimeHitbox.gd")
+					if hitbox.get("IS_SLIMEBOX"):
 						if hitbox.add_poison and hitbox.enabled and hitbox.active:
 							real_hitbox = hitbox
 							break
@@ -1513,19 +1546,24 @@ func on_got_blocked_by(who):
 						break
 				
 			if real_hitbox:
-				var applied_poison = floor( calculate_poison_ticks(state, real_hitbox)*float(state.get("poison_percent_on_block")) )
+#				var applied_poison = floor( calculate_poison_ticks(state, real_hitbox)*float(state.get("poison_percent_on_block")) )
+				var applied_poison :int= fixed.floor(fixed.mul( str(calculate_poison_ticks(state, real_hitbox)), state.get("poison_percent_on_block")))
 				if can_apply_poison:
-					print(applied_poison, " : blocked")
+					if debugging:
+						print(applied_poison, " : blocked")
 					apply_poison(applied_poison)
 				
 			else:
-				print("No Hitbox Detected", " : blocked")
+				if debugging:
+					print("No Hitbox Detected", " : blocked")
 	.on_got_blocked_by(who)
 
 func on_got_parried():
-	var remove = floor(poison_time * POISON_PERCENT_LOSS_ON_PARRY)
+#	var remove :int= floor(poison_time * POISON_PERCENT_LOSS_ON_PARRY)
+	var remove :int= fixed.floor(fixed.mul(str(poison_time), str(POISON_PERCENT_LOSS_ON_PARRY)))
 	apply_poison(-remove)
-	print("parried! lost ", remove, " poison")
+	if debugging:
+		print("parried! lost ", remove, " poison")
 	
 	noxipaste_queue_active = false
 	noxipaste_queue_explode = false
@@ -1623,11 +1661,13 @@ func calculate_poison_ticks(state, hitbox, noxipaste_hit=false)->int:
 		poison_percent = fixed.mul( poison_percent, POISON_TIME_MULTIPLIER_IN_MELTDOWN )
 	
 	if counterhit_this_turn:
-		print("counterhit! increased poison")
+		if debugging:
+			print("counterhit! increased poison")
 		poison_percent = fixed.mul( poison_percent, POISON_TIME_MULTIPLIER_ON_COUNTERHIT )
 
 	if noxipaste_hit:
-		print("copybuny! increased poison")
+		if debugging:
+			print("copybuny! increased poison")
 		if MOD_EXTRA_NOISE and not noxipaste_effect_this_turn:
 			global_hitlag(4, false)
 			play_sound("NoxipasteHit")
@@ -1639,7 +1679,8 @@ func calculate_poison_ticks(state, hitbox, noxipaste_hit=false)->int:
 		poison_combo_count += combo_count_on_burst
 	
 	var total_poison_time_multiplier = fixed.mul( poison_percent, GLOBAL_POISON_TIME_MULTIPLIER_ON_HIT )
-	var applied_poison:int = floor(opponent.combo_stale_damage(get_damage, poison_combo_count) * float(total_poison_time_multiplier))
+#	var applied_poison:int = floor(opponent.combo_stale_damage(get_damage, poison_combo_count) * float(total_poison_time_multiplier))
+	var applied_poison:int = fixed.floor( fixed.mul(str(opponent.combo_stale_damage(get_damage, poison_combo_count)), total_poison_time_multiplier) )
 	return applied_poison
 	
 func spawn_basic_beam(x:int, y:int, hitbox:SweptHitbox, from=self)->BaseProjectile:
